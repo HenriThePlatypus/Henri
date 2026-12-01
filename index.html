@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WALDWACHT</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- Crosshair -->
+<div id="crosshair"><div class="ch-dot"></div></div>
+
+<!-- Binocular vignette -->
+<div id="binocular-overlay">
+  <div class="bin-mask"></div>
+  <div class="bin-zoom-label">VERGRÖSSERUNG <span id="bin-zoom">6×</span></div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-top-left">
+    <div class="hud-row"><span class="hud-label">BEWACHTE FLÄCHE</span><span class="hud-value" id="hud-hectares">0 ha</span></div>
+    <div class="hud-row small"><span class="hud-label">ZIEL</span><span class="hud-value" id="hud-goal">1.000.000 ha</span></div>
+    <div class="hud-progress"><div id="hud-goal-bar"></div></div>
+  </div>
+  <div id="hud-top-right">
+    <div class="hud-row"><span class="hud-label">BUDGET</span><span class="hud-value" id="hud-budget">0 €</span></div>
+    <div class="hud-row small"><span class="hud-label">TAG</span><span class="hud-value" id="hud-day">1</span></div>
+    <div class="hud-row small"><span class="hud-label">UHRZEIT</span><span class="hud-value" id="hud-time">06:00</span></div>
+  </div>
+  <div id="hud-bottom-left">
+    <div class="hud-row small"><span class="hud-label">BRÄNDE GEMELDET</span><span class="hud-value" id="hud-reported">0</span></div>
+    <div class="hud-row small"><span class="hud-label">GELÖSCHT</span><span class="hud-value" id="hud-extinguished">0</span></div>
+    <div class="hud-row small"><span class="hud-label">WALDGESUNDHEIT</span><span class="hud-value" id="hud-forest">100%</span></div>
+  </div>
+  <div id="hud-bottom-right">
+    <div class="hud-keys">
+      <div><b>F / Rechte Maustaste</b> — Fernglas</div>
+      <div><b>E</b> — Melden / Interagieren</div>
+      <div><b>TAB</b> — Funkshop &amp; Upgrades</div>
+      <div><b>J</b> — Tagebuch</div>
+      <div><b>WASD</b> — Bewegen &nbsp; <b>ESC</b> — Pause</div>
+    </div>
+  </div>
+  <div id="hud-alerts"></div>
+</div>
+
+<!-- Interaction prompt -->
+<div id="prompt" class="hidden"><span id="prompt-key">E</span><span id="prompt-text"></span></div>
+
+<!-- Toast messages -->
+<div id="toasts"></div>
+
+<!-- Fire compass markers -->
+<canvas id="compass" width="360" height="34"></canvas>
+
+<!-- Title screen -->
+<div id="title-screen">
+  <div class="title-inner">
+    <div class="title-sub">EINE MILLION HEKTAR · EIN TURM · DU</div>
+    <h1>WALD<span>WACHT</span></h1>
+    <p class="title-tag">Du übernimmst den Wachturm am Ende des Tals.<br>
+    Zähl die Brände, bevor der Wald sie zählt.</p>
+    <button id="btn-start">SCHICHT BEGINNEN</button>
+    <button id="btn-continue" class="secondary hidden">SCHICHT FORTSETZEN</button>
+    <div class="title-controls">Maus — Umsehen · WASD — Gehen · F — Fernglas · E — Melden · TAB — Upgrades</div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause-screen" class="hidden">
+  <div class="pause-inner">
+    <h2>PAUSE</h2>
+    <p>Weiter mit Klick oder ESC</p>
+    <button id="btn-resume">WEITER</button>
+    <button id="btn-save" class="secondary">SPIEL SPEICHERN</button>
+    <button id="btn-reset" class="secondary danger">FORTSCHRITT LÖSCHEN</button>
+  </div>
+</div>
+
+<!-- Shop (radio panel) -->
+<div id="shop" class="hidden">
+  <div class="shop-panel">
+    <div class="shop-head">
+      <div>
+        <div class="shop-title">FUNKZENTRALE · BESCHAFFUNG</div>
+        <div class="shop-sub">Forstamt Talend — Bestellungen per Funk</div>
+      </div>
+      <div class="shop-budget">BUDGET <span id="shop-budget-value">0 €</span></div>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+    <div class="shop-foot">TAB oder ESC — Funk schließen</div>
+  </div>
+</div>
+
+<!-- Diary overlay -->
+<div id="diary" class="hidden">
+  <div class="diary-panel">
+    <div class="diary-head">
+      <div class="diary-title" id="diary-title">TAGEBUCH</div>
+      <div class="diary-nav">
+        <button id="diary-prev">◀</button>
+        <span id="diary-page-ind">1 / 5</span>
+        <button id="diary-next">▶</button>
+      </div>
+    </div>
+    <div class="diary-paper" id="diary-content"></div>
+    <div class="shop-foot">J — Tagebuch schließen</div>
+  </div>
+</div>
+
+<!-- Intro letter / chapter card -->
+<div id="chapter-card" class="hidden">
+  <div class="chapter-inner">
+    <div class="chapter-label" id="chapter-label">TAG 1</div>
+    <div class="chapter-title" id="chapter-title"></div>
+    <div class="chapter-text" id="chapter-text"></div>
+    <button id="btn-chapter-continue">WEITER</button>
+  </div>
+</div>
+
+<!-- Ending card -->
+<div id="ending-screen" class="hidden">
+  <div class="chapter-inner">
+    <div class="chapter-label">ENDE DES PROTOTYPEN</div>
+    <div class="chapter-title">Kapitel 2: Der Stern, der fehlt</div>
+    <div class="chapter-text" id="ending-text"></div>
+    <button id="btn-endless">WEITERWACHEN (ENDLOS-MODUS)</button>
+  </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/story.js"></script>
+<script src="js/upgrades.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/gameplay.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
